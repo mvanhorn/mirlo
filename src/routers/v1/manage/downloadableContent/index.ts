@@ -1,16 +1,13 @@
+import prisma from "@mirlo/prisma";
 import { NextFunction, Request, Response } from "express";
 
-import { userAuthenticated } from "../../../../auth/passport";
 import { assertLoggedIn } from "../../../../auth/getLoggedInUser";
-import prisma from "@mirlo/prisma";
+import { userAuthenticated } from "../../../../auth/passport";
+import { getDownloadableContentUploadUrl } from "../../../../utils/minio";
 import {
   doesMerchBelongToUser,
   doesTrackGroupBelongToUser,
 } from "../../../../utils/ownership";
-import {
-  downloadableContentBucket,
-  getPresignedUploadUrl,
-} from "../../../../utils/minio";
 
 export default function () {
   const operations = {
@@ -71,8 +68,7 @@ export default function () {
 
       let uploadUrl = null;
       if (downloadableContent) {
-        uploadUrl = await getPresignedUploadUrl(
-          downloadableContentBucket,
+        uploadUrl = await getDownloadableContentUploadUrl(
           downloadableContent.id
         );
       }

@@ -26,10 +26,12 @@ interface FormSettings {
   s3?: SettingsFromAPI["settings"]["s3"];
   cloudflareTurnstileSecret?: string;
   defconLevel?: number;
+  bucketPrefix?: string;
 }
 
 interface SettingsFromAPI {
   cdnUrl?: string;
+  bucketNames?: { prefix: string } | null;
   settings: {
     platformPercent: number;
     instanceArtistId: number;
@@ -122,6 +124,7 @@ const AdminSettings = () => {
         s3: {
           ...response.result.settings?.s3,
         },
+        bucketPrefix: response.result.bucketNames?.prefix ?? "",
         cloudflareTurnstileSecret:
           response.result.settings?.cloudflareTurnstileSecret,
         terms: response.result.terms,
@@ -157,6 +160,10 @@ const AdminSettings = () => {
             cloudflareTurnstileSecret: data.cloudflareTurnstileSecret,
           },
           cdnUrl: data.cdnUrl,
+          bucketNames:
+            data.bucketPrefix !== undefined
+              ? { prefix: data.bucketPrefix }
+              : undefined,
           terms: data.terms,
           showQueueDashboard: data.showQueueDashboard,
           isClosedToPublicArtistSignup: data.isClosedToPublicArtistSignup,
@@ -461,6 +468,26 @@ const AdminSettings = () => {
             <td>
               <InputEl
                 {...register("s3.region")}
+                className={css`
+                  text-align: right;
+                `}
+              />
+            </td>
+          </tr>
+          <tr>
+            <td>
+              Bucket prefix
+              <br />
+              <small>
+                Leave empty for legacy mode (separate per-type buckets). Set to
+                any string (e.g. "") to use consolidated 3-bucket mode:
+                mirlo-audio, mirlo-images, mirlo-downloads.
+              </small>
+            </td>
+            <td>
+              <InputEl
+                {...register("bucketPrefix")}
+                placeholder="(empty = legacy mode)"
                 className={css`
                   text-align: right;
                 `}

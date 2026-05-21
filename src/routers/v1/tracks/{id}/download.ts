@@ -1,22 +1,18 @@
-import { NextFunction, Request, Response } from "express";
-import { logger } from "../../../../logger";
-import { userLoggedInWithoutRedirect } from "../../../../auth/passport";
 import prisma from "@mirlo/prisma";
+import { NextFunction, Request, Response } from "express";
+import filenamify from "filenamify";
 
+import { userLoggedInWithoutRedirect } from "../../../../auth/passport";
+import { logger } from "../../../../logger";
+import { AppError } from "../../../../utils/error";
+import { statZip, streamZip } from "../../../../utils/minio";
 import {
   FormatOptions,
   basicTrackGroupInclude,
   findTrackPurchaseAndVoidToken,
   findTrackPurchaseBasedOnTokenAndUpdate,
 } from "../../../../utils/trackGroup";
-import {
-  getReadStream,
-  statFile,
-  trackFormatBucket,
-} from "../../../../utils/minio";
-import filenamify from "filenamify";
 import { cleanHeaderValue } from "../../../../utils/validate-http-headers";
-import { AppError } from "../../../../utils/error";
 
 export default function () {
   const operations = {
@@ -85,13 +81,13 @@ export default function () {
 
       logger.info(`trackId: ${trackId} Found a track, preparing download`);
 
-      const zipName = `${track.id}/${format}.zip`;
-
       try {
         logger.info("checking if track already zipped");
-        const { backblazeStat, minioStat } = await statFile(
-          trackFormatBucket,
-          zipName
+        // FIXME: our controller shouldn't have to know about backblaze
+        const { backblazeStat, minioStat } = await statZip(
+          "track",
+          track.id,
+          format
         );
         if (!backblazeStat && !minioStat) {
           logger.info("Track not zipped");
@@ -117,14 +113,14 @@ export default function () {
         res.attachment(`${title}.zip`);
         res.set("Content-Disposition", `attachment; filename="${title}.zip"`);
 
-        const stream = await getReadStream(trackFormatBucket, zipName);
+        const stream = await streamZip("track", track.id, format);
 
         if (stream) {
           stream.pipe(res);
         } else {
           throw new AppError({
             httpCode: 500,
-            description: `Remote file not found for ${trackFormatBucket}/${zipName}`,
+            description: `Remote file not found for track zip ${track.id}/${format}`,
           });
         }
       } catch (e) {
