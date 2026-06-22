@@ -11,7 +11,7 @@ import usePagination from "utils/usePagination";
 
 import { bp } from "../constants";
 
-import ArtistTrackGroup from "./Artist/ArtistTrackGroup";
+import ReleaseCard from "./common/ReleaseCard";
 import { ButtonAnchor, ButtonLink } from "./common/Button";
 import Select from "./common/Select";
 import WidthContainer from "./common/WidthContainer";
@@ -184,11 +184,12 @@ const Releases = () => {
           >
             <TrackgroupGrid gridNumber="4" as="ul">
               {newReleases?.results?.map((trackGroup) => (
-                <ArtistTrackGroup
+                <ReleaseCard
                   key={trackGroup.id}
                   trackGroup={trackGroup}
                   as="li"
                   showArtist
+                  headingLevel="h3"
                 />
               ))}
             </TrackgroupGrid>

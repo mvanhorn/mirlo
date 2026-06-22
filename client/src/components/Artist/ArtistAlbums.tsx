@@ -14,7 +14,7 @@ import { useAuthContext } from "state/AuthContext";
 import { bp } from "../../constants";
 
 import { ArtistButton } from "./ArtistButtons";
-import ArtistTrackGroup from "./ArtistTrackGroup";
+import ReleaseCard from "components/common/ReleaseCard";
 import SortableArtistAlbums from "./SortableArtistAlbums";
 
 const ArtistAlbums: React.FC = () => {
@@ -27,7 +27,9 @@ const ArtistAlbums: React.FC = () => {
     queryArtist({ artistSlug: artistId ?? "" })
   );
 
-  const { data: releases } = useQuery(queryPublicLabelTrackGroups(artistId));
+  const { data: labelTrackGroups } = useQuery(
+    queryPublicLabelTrackGroups(artistId)
+  );
 
   const [loadingStripe, setLoadingStripe] = React.useState(false);
 
@@ -51,10 +53,13 @@ const ArtistAlbums: React.FC = () => {
     return null;
   }
 
-  const hasArtistReleases = (artist.trackGroups?.length ?? 0) > 0;
-  const hasLabelReleases = (releases?.results.length ?? 0) > 0;
+  const releases = artist.isLabelProfile
+    ? labelTrackGroups?.results
+    : artist.trackGroups.map((tg) => ({ ...tg, artist }));
 
-  if (!hasArtistReleases && !hasLabelReleases && artist.userId !== user?.id) {
+  const isArtistUserLoggedInUser = artist.userId === user?.id;
+
+  if ((releases?.length ?? 0) === 0 && !isArtistUserLoggedInUser) {
     return null;
   }
 
@@ -69,13 +74,16 @@ const ArtistAlbums: React.FC = () => {
         }
       `}
     >
-      {artist.userId === user?.id && (
+      {isArtistUserLoggedInUser && (
         <SectionActionStrip tight>
           <NewAlbumButton artist={artist} />
         </SectionActionStrip>
       )}
-      {!artist.isLabelProfile && <SortableArtistAlbums />}
-      {artist.isLabelProfile && (
+      {isArtistUserLoggedInUser && !artist.isLabelProfile && (
+        <SortableArtistAlbums />
+      )}
+      {(!isArtistUserLoggedInUser ||
+        (isArtistUserLoggedInUser && artist.isLabelProfile)) && (
         <>
           <TrackgroupGrid
             gridNumber={"3"}
@@ -84,11 +92,12 @@ const ArtistAlbums: React.FC = () => {
             role="list"
             aria-labelledby="artist-navlink-releases"
           >
-            {releases?.results.map((release) => (
-              <ArtistTrackGroup
+            {releases?.map((release) => (
+              <ReleaseCard
                 key={release.id}
                 trackGroup={release}
-                showArtist
+                showArtist={artist.isLabelProfile}
+                headingLevel="h2"
               />
             ))}
           </TrackgroupGrid>

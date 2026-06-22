@@ -18,7 +18,7 @@ import { ButtonLink } from "./common/Button";
 import WidthContainer from "./common/WidthContainer";
 import { SectionHeader } from "./Home/Home";
 
-import ArtistTrackGroup from "./Artist/ArtistTrackGroup";
+import ReleaseCard from "./common/ReleaseCard";
 import LoadingBlocks from "./Artist/LoadingBlocks";
 import SpaceBetweenDiv from "./common/SpaceBetweenDiv";
 
@@ -183,11 +183,12 @@ const SearchResults: React.FC<{ limit?: number }> = ({ limit = pageSize }) => {
                 role="list"
               >
                 {newReleases?.results?.map((trackGroup) => (
-                  <ArtistTrackGroup
+                  <ReleaseCard
                     key={trackGroup.id}
                     trackGroup={trackGroup}
                     as="li"
                     showArtist
+                    headingLevel="h3"
                   />
                 ))}
               </TrackgroupGrid>
